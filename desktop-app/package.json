@@ -1,0 +1,66 @@
+{
+  "name": "cirkel-driehoekjes",
+  "version": "1.1.0",
+  "description": "Desktop applicatie voor het genereren van cirkels met driehoekjes",
+  "main": "main.js",
+  "scripts": {
+    "start": "electron . --no-sandbox",
+    "start-dev": "electron .",
+    "build": "electron-builder --win --x64",
+    "build-portable": "electron-builder --win portable --x64",
+    "build-all": "electron-builder --win --linux --mac"
+  },
+  "keywords": [
+    "cirkel",
+    "svg",
+    "driehoekjes"
+  ],
+  "author": "",
+  "license": "MIT",
+  "devDependencies": {
+    "electron": "^33.0.0",
+    "electron-builder": "^25.1.7"
+  },
+  "build": {
+    "appId": "com.cirkeldriehoekjes.app",
+    "productName": "Cirkel Driehoekjes",
+    "directories": {
+      "output": "dist"
+    },
+    "asar": true,
+    "asarUnpack": [],
+    "compression": "maximum",
+    "electronCompile": false,
+    "win": {
+      "target": [
+        {
+          "target": "nsis",
+          "arch": [
+            "x64"
+          ]
+        }
+      ],
+      "icon": "build/icon.ico",
+      "sign": null,
+      "verifyUpdateCodeSignature": false
+    },
+    "nsis": {
+      "oneClick": true,
+      "perMachine": false,
+      "allowToChangeInstallationDirectory": false,
+      "deleteAppDataOnUninstall": false
+    },
+    "linux": {
+      "target": [
+        "AppImage"
+      ],
+      "category": "Graphics"
+    },
+    "mac": {
+      "target": "dmg",
+      "category": "public.app-category.graphics-design"
+    }
+  }
+}
+
+

@@ -1,0 +1,468 @@
+<!DOCTYPE html>
+<html lang="nl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Tandencirkel to svg</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+        
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            padding: 20px;
+        }
+        
+        .container {
+            background: white;
+            border-radius: 20px;
+            padding: 40px;
+            box-shadow: 0 20px 60px rgba(0, 0, 0, 0.3);
+            max-width: 900px;
+            width: 100%;
+        }
+        
+        h1 {
+            color: #333;
+            margin-bottom: 30px;
+            text-align: center;
+        }
+        
+        .input-group {
+            margin-bottom: 30px;
+        }
+        
+        label {
+            display: block;
+            margin-bottom: 10px;
+            color: #555;
+            font-weight: 600;
+        }
+        
+        input[type="number"] {
+            width: 100%;
+            padding: 12px;
+            border: 2px solid #ddd;
+            border-radius: 8px;
+            font-size: 16px;
+            transition: border-color 0.3s;
+        }
+        
+        input[type="number"]:focus {
+            outline: none;
+            border-color: #667eea;
+        }
+        
+        .mode-selector {
+            display: flex;
+            gap: 15px;
+            margin-bottom: 30px;
+            background: #f5f5f5;
+            padding: 15px;
+            border-radius: 8px;
+        }
+        
+        .mode-option {
+            flex: 1;
+            position: relative;
+        }
+        
+        .mode-option input[type="radio"] {
+            position: absolute;
+            opacity: 0;
+            width: 0;
+            height: 0;
+        }
+        
+        .mode-label {
+            display: block;
+            padding: 12px 20px;
+            background: white;
+            border: 2px solid #ddd;
+            border-radius: 8px;
+            text-align: center;
+            cursor: pointer;
+            transition: all 0.3s;
+            font-weight: 600;
+            color: #555;
+        }
+        
+        .mode-option input[type="radio"]:checked + .mode-label {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            border-color: #667eea;
+            transform: translateY(-2px);
+            box-shadow: 0 3px 10px rgba(102, 126, 234, 0.3);
+        }
+        
+        .mode-label:hover {
+            border-color: #667eea;
+        }
+        
+        .mode-description {
+            font-size: 12px;
+            margin-top: 5px;
+            color: #666;
+            font-weight: normal;
+        }
+        
+        .button-group {
+            display: flex;
+            gap: 15px;
+            margin-bottom: 30px;
+        }
+        
+        button {
+            flex: 1;
+            padding: 12px 24px;
+            border: none;
+            border-radius: 8px;
+            font-size: 16px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.3s;
+        }
+        
+        .btn-generate {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+        }
+        
+        .btn-generate:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 5px 15px rgba(102, 126, 234, 0.4);
+        }
+        
+        .btn-download {
+            background: #48bb78;
+            color: white;
+        }
+        
+        .btn-download:hover {
+            background: #38a169;
+            transform: translateY(-2px);
+            box-shadow: 0 5px 15px rgba(72, 187, 120, 0.4);
+        }
+        
+        .btn-download:disabled {
+            background: #ccc;
+            cursor: not-allowed;
+            transform: none;
+        }
+        
+        .preview {
+            border: 2px solid #ddd;
+            border-radius: 12px;
+            padding: 20px;
+            background: #f9f9f9;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            min-height: 400px;
+            overflow: auto;
+        }
+        
+        .preview svg {
+            max-width: 100%;
+            height: auto;
+        }
+        
+        .error {
+            color: #e53e3e;
+            margin-top: 10px;
+            font-size: 14px;
+        }
+        
+        .success {
+            color: #48bb78;
+            margin-top: 10px;
+            font-size: 14px;
+        }
+        
+        @media (max-width: 600px) {
+            .container {
+                padding: 20px;
+            }
+            
+            .button-group {
+                flex-direction: column;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <h1>🔺 Sam's Fleshlight Generator</h1>
+        
+        <div class="input-group">
+            <label for="diameter">Diameter (mm):</label>
+            <input type="number" id="diameter" min="10" max="1000" value="100" step="1">
+        </div>
+        
+        <div class="input-group">
+            <label for="triangleHeight">Hoogte tandjes (mm):</label>
+            <input type="number" id="triangleHeight" min="0.5" max="10" value="2" step="0.1">
+        </div>
+        
+        <div class="input-group">
+            <label for="triangleWidthMin">Min. breedte tandjes (mm):</label>
+            <input type="number" id="triangleWidthMin" min="0.5" max="10" value="1.5" step="0.1">
+        </div>
+        
+        <div class="input-group">
+            <label for="triangleWidthMax">Max. breedte tandjes (mm):</label>
+            <input type="number" id="triangleWidthMax" min="0.5" max="10" value="2" step="0.1">
+        </div>
+        
+        <div class="input-group">
+            <div id="error" class="error"></div>
+            <div id="success" class="success"></div>
+        </div>
+        
+        <div class="input-group">
+            <label>Modus:</label>
+            <div class="mode-selector">
+                <div class="mode-option">
+                    <input type="radio" id="mode-all" name="mode" value="all" checked>
+                    <label for="mode-all" class="mode-label">
+                        Alle Tandjes
+                        <div class="mode-description">Doorlopende tandjes</div>
+                    </label>
+                </div>
+                <div class="mode-option">
+                    <input type="radio" id="mode-alternate" name="mode" value="alternate">
+                    <label for="mode-alternate" class="mode-label">
+                        Afwisselend
+                        <div class="mode-description">Tand, vlak, tand, vlak</div>
+                    </label>
+                </div>
+            </div>
+        </div>
+        
+        <div class="button-group">
+            <button class="btn-generate" onclick="generateCircle()">Genereer Cirkel</button>
+            <button class="btn-download" id="downloadBtn" onclick="downloadSVG()" disabled>Opslaan als SVG</button>
+        </div>
+        
+        <div class="preview" id="preview">
+            <p style="color: #999;">Voer een diameter in en klik op "Genereer Cirkel"</p>
+        </div>
+    </div>
+
+    <script>
+        let currentSVG = null;
+
+        function generateCircle() {
+            const diameterInput = document.getElementById('diameter');
+            const triangleHeightInput = document.getElementById('triangleHeight');
+            const triangleWidthMinInput = document.getElementById('triangleWidthMin');
+            const triangleWidthMaxInput = document.getElementById('triangleWidthMax');
+            const errorDiv = document.getElementById('error');
+            const successDiv = document.getElementById('success');
+            const preview = document.getElementById('preview');
+            const downloadBtn = document.getElementById('downloadBtn');
+            
+            // Reset messages
+            errorDiv.textContent = '';
+            successDiv.textContent = '';
+            
+            // Get values
+            const diameter = parseFloat(diameterInput.value);
+            const triangleHeight = parseFloat(triangleHeightInput.value);
+            const triangleWidthMin = parseFloat(triangleWidthMinInput.value);
+            const triangleWidthMax = parseFloat(triangleWidthMaxInput.value);
+            const mode = document.querySelector('input[name="mode"]:checked').value;
+            
+            // Validate input
+            if (isNaN(diameter) || diameter <= 0) {
+                errorDiv.textContent = 'Voer een geldige diameter in (groter dan 0)';
+                return;
+            }
+            
+            if (diameter < 10) {
+                errorDiv.textContent = 'Diameter moet minimaal 10mm zijn voor zichtbare driehoekjes';
+                return;
+            }
+            
+            if (isNaN(triangleHeight) || triangleHeight <= 0) {
+                errorDiv.textContent = 'Voer een geldige hoogte in voor de tandjes';
+                return;
+            }
+            
+            if (triangleHeight >= diameter / 2) {
+                errorDiv.textContent = 'Hoogte van tandjes moet kleiner zijn dan de helft van de diameter';
+                return;
+            }
+            
+            if (isNaN(triangleWidthMin) || triangleWidthMin <= 0) {
+                errorDiv.textContent = 'Voer een geldige minimale breedte in';
+                return;
+            }
+            
+            if (isNaN(triangleWidthMax) || triangleWidthMax <= 0) {
+                errorDiv.textContent = 'Voer een geldige maximale breedte in';
+                return;
+            }
+            
+            if (triangleWidthMin > triangleWidthMax) {
+                errorDiv.textContent = 'Minimale breedte moet kleiner zijn dan maximale breedte';
+                return;
+            }
+            
+            // Generate SVG
+            const svg = createCircleWithTriangles(diameter, mode, triangleHeight, triangleWidthMin, triangleWidthMax);
+            currentSVG = svg;
+            
+            // Display preview
+            preview.innerHTML = svg;
+            
+            // Enable download button
+            downloadBtn.disabled = false;
+        }
+
+        function createCircleWithTriangles(diameter, mode = 'all', triangleHeight = 2, triangleWidthMin = 1.5, triangleWidthMax = 2) {
+            const radius = diameter / 2;
+            
+            // Calculate the inner radius (circle minus triangle height)
+            const innerRadius = radius - triangleHeight;
+            
+            // Calculate circumference to determine number of triangles
+            const circumference = 2 * Math.PI * radius;
+            
+            // Calculate number of triangles (based on average width)
+            const avgTriangleWidth = (triangleWidthMin + triangleWidthMax) / 2;
+            let numTriangles = Math.floor(circumference / avgTriangleWidth);
+            
+            // For alternate mode, we need an even number
+            if (mode === 'alternate' && numTriangles % 2 !== 0) {
+                numTriangles -= 1;
+            }
+            
+            // Angle between each triangle
+            const angleStep = (2 * Math.PI) / numTriangles;
+            
+            // Create SVG
+            const svgSize = diameter + 20; // Add some padding
+            const center = svgSize / 2;
+            
+            let content = '';
+            
+            if (mode === 'alternate') {
+                // For alternate mode: draw circle with teeth as cutouts
+                let pathData = '';
+                
+                for (let i = 0; i < numTriangles; i++) {
+                    const angle = i * angleStep;
+                    const triangleWidth = triangleWidthMin + Math.random() * (triangleWidthMax - triangleWidthMin);
+                    const halfWidth = triangleWidth / 2;
+                    
+                    if (i % 2 === 0) {
+                        // Tooth position - create inward notch
+                        const angle1 = angle - (halfWidth / radius);
+                        const angle2 = angle + (halfWidth / radius);
+                        const x1 = center + radius * Math.cos(angle1);
+                        const y1 = center + radius * Math.sin(angle1);
+                        const x2 = center + radius * Math.cos(angle2);
+                        const y2 = center + radius * Math.sin(angle2);
+                        const x3 = center + innerRadius * Math.cos(angle);
+                        const y3 = center + innerRadius * Math.sin(angle);
+                        
+                        if (i === 0) {
+                            pathData += `M ${x1},${y1} `;
+                        }
+                        pathData += `L ${x3},${y3} L ${x2},${y2} `;
+                    } else {
+                        // Flat position - draw circle arc
+                        const prevAngle = (i - 1) * angleStep;
+                        const nextAngle = (i + 1) * angleStep;
+                        const prevWidth = triangleWidthMin + Math.random() * (triangleWidthMax - triangleWidthMin);
+                        const nextWidth = triangleWidthMin + Math.random() * (triangleWidthMax - triangleWidthMin);
+                        
+                        const startAngle = prevAngle + (prevWidth / 2 / radius);
+                        const endAngle = nextAngle - (nextWidth / 2 / radius);
+                        
+                        const x1 = center + radius * Math.cos(startAngle);
+                        const y1 = center + radius * Math.sin(startAngle);
+                        const x2 = center + radius * Math.cos(endAngle);
+                        const y2 = center + radius * Math.sin(endAngle);
+                        
+                        // Large arc flag: 0 for small arc
+                        pathData += `A ${radius},${radius} 0 0 1 ${x2},${y2} `;
+                    }
+                }
+                
+                pathData += 'Z';
+                content = `<path d="${pathData}" fill="none" stroke="#764ba2" stroke-width="0.5"/>`;
+            } else {
+                // For all mode: draw individual triangles
+                let triangles = '';
+                for (let i = 0; i < numTriangles; i++) {
+                    const angle = i * angleStep;
+                    const triangleWidth = triangleWidthMin + Math.random() * (triangleWidthMax - triangleWidthMin);
+                    const halfWidth = triangleWidth / 2;
+                    
+                    const angle1 = angle - (halfWidth / radius);
+                    const x1 = center + radius * Math.cos(angle1);
+                    const y1 = center + radius * Math.sin(angle1);
+                    
+                    const angle2 = angle + (halfWidth / radius);
+                    const x2 = center + radius * Math.cos(angle2);
+                    const y2 = center + radius * Math.sin(angle2);
+                    
+                    const x3 = center + innerRadius * Math.cos(angle);
+                    const y3 = center + innerRadius * Math.sin(angle);
+                    
+                    triangles += `<polygon points="${x1},${y1} ${x2},${y2} ${x3},${y3}" fill="#764ba2" stroke="#5a3a7d" stroke-width="0.1"/>`;
+                }
+                content = triangles;
+            }
+            
+            return `<svg width="${svgSize}mm" height="${svgSize}mm" viewBox="0 0 ${svgSize} ${svgSize}" xmlns="http://www.w3.org/2000/svg">
+                <!-- Pattern -->
+                ${content}
+                
+                <!-- Center point for reference -->
+                <circle cx="${center}" cy="${center}" r="0.5" fill="#333"/>
+            </svg>`;
+        }
+
+        async function downloadSVG() {
+            if (!currentSVG) return;
+            
+            const diameter = document.getElementById('diameter').value;
+            const errorDiv = document.getElementById('error');
+            const successDiv = document.getElementById('success');
+            
+            errorDiv.textContent = '';
+            successDiv.textContent = '';
+            
+            try {
+                const result = await window.electronAPI.saveSVG(currentSVG, diameter);
+                
+                if (result.success) {
+                    successDiv.textContent = `SVG succesvol opgeslagen: ${result.path}`;
+                } else if (result.canceled) {
+                    // User cancelled, do nothing
+                } else {
+                    errorDiv.textContent = `Fout bij opslaan: ${result.error}`;
+                }
+            } catch (error) {
+                errorDiv.textContent = `Fout bij opslaan: ${error.message}`;
+            }
+        }
+
+        // Generate default circle on load
+        window.addEventListener('load', generateCircle);
+    </script>
+</body>
+</html>
+
+

@@ -1,0 +1,27 @@
+version: '3.8'
+
+services:
+  # Builder service voor het compileren van de Electron app
+  builder:
+    build:
+      context: .
+      dockerfile: Dockerfile
+      target: builder
+    volumes:
+      - ./dist:/app/dist
+    command: npm run build
+    container_name: cirkel-desktop-builder
+
+  # Development service voor het runnen van de app
+  dev:
+    image: node:22-bookworm
+    working_dir: /app
+    volumes:
+      - .:/app
+    command: bash -c "npm install && npm start"
+    environment:
+      - DISPLAY=${DISPLAY:-:0}
+    network_mode: host
+    container_name: cirkel-desktop-dev
+
+
